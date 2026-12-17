@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeAtlas — codebase visualizer</title>
+  <meta name="description" content="Paste or drop JS/TS/C# files and explore their dependency graph, complexity hotspots, and cycles. Runs entirely in your browser.">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>🗺️ CodeAtlas</h1>
+      <p>See how a codebase fits together: dependencies, hotspots, and cycles.</p>
+    </div>
+    <p id="source-label" class="muted"></p>
+  </header>
+
+  <main class="layout">
+    <aside class="panel controls" aria-label="Input and filters">
+      <section>
+        <h2>Codebase</h2>
+        <div class="button-row">
+          <button id="load-sample" type="button" class="primary">Load sample</button>
+          <label class="button" for="file-input">Open files…</label>
+          <input id="file-input" type="file" multiple
+                 accept=".js,.mjs,.cjs,.jsx,.ts,.tsx,.cs" hidden>
+          <button id="clear" type="button">Clear</button>
+        </div>
+        <p class="muted small">…or drag &amp; drop .js / .ts / .cs files onto the graph.
+          The sample includes a deliberate auth ↔ session cycle.</p>
+      </section>
+
+      <section>
+        <h2>Paste a file</h2>
+        <label class="field">
+          <span>File name</span>
+          <input id="paste-name" type="text" placeholder="src/example.ts" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Source code</span>
+          <textarea id="paste-code" rows="7" spellcheck="false"
+                    placeholder="import { api } from './api/client.js';"></textarea>
+        </label>
+        <button id="add-paste" type="button" class="primary">Add pasted file</button>
+      </section>
+
+      <section>
+        <h2>Search &amp; filter</h2>
+        <label class="field">
+          <span>Search files, classes, functions</span>
+          <input id="search" type="search" placeholder="e.g. auth, ApiClient, login" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Language</span>
+          <select id="language-filter">
+            <option value="all">All languages</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="TypeScript">TypeScript</option>
+            <option value="C#">C#</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label class="check">
+          <input id="cycle-filter" type="checkbox"> Only files in a cycle
+        </label>
+        <p id="filter-count" class="muted small" aria-live="polite"></p>
+      </section>
+
+      <section>
+        <h2>Legend</h2>
+        <ul class="legend">
+          <li><span class="dot js"></span>JavaScript</li>
+          <li><span class="dot ts"></span>TypeScript</li>
+          <li><span class="dot cs"></span>C#</li>
+          <li><span class="dot cycle"></span>In a dependency cycle</li>
+        </ul>
+        <p class="muted small">Node size = code lines. Number = hotspot score (0–100).
+          Arrow A → B means “A depends on B”.</p>
+      </section>
+    </aside>
+
+    <section class="panel graph-panel" id="drop-zone" aria-label="Dependency graph">
+      <div class="graph-toolbar">
+        <div id="stats" class="stats"></div>
+        <div class="button-row">
+          <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+          <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button id="reset-view" type="button">Reset view</button>
+          <button id="relayout" type="button">Re-layout</button>
+        </div>
+      </div>
+      <canvas id="graph" aria-label="Interactive dependency graph. Drag nodes, scroll to zoom, click a node for details."></canvas>
+      <p class="muted small graph-hint">Drag nodes to rearrange · drag background to pan ·
+        scroll to zoom · click a node to inspect it</p>
+    </section>
+
+    <aside class="panel insights" aria-label="Analysis">
+      <section>
+        <h2>🔥 Complexity hotspots</h2>
+        <ol id="hotspots" class="hotspots"></ol>
+        <p class="muted small">Score combines code lines, functions, types, and
+          connections (fan-in + fan-out), normalised to 100 for the hottest file.</p>
+      </section>
+      <section>
+        <h2>Dependency cycles</h2>
+        <div id="cycles"></div>
+      </section>
+      <section>
+        <h2>File details</h2>
+        <div id="details"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="muted small">
+    CodeAtlas parses files locally in your browser — nothing is uploaded.
+    Parser scope: imports/usings, type declarations, and functions in JS/TS/C# (not a full AST).
+  </footer>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
